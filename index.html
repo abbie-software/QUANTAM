@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Love: Infinite Ocean</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: black;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="quantumCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('quantumCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Set up crisp rendering size
+        const size = 950;
+        canvas.width = size;
+        canvas.height = size;
+
+        // Physics & Animation Variables (Mirrored from your Python variables)
+        const numRings = 40;
+        let masterTime = 0.0;
+        let rotZ = 0.0;
+        const baseScale = 12.0;
+
+        function drawSinkingHeart() {
+            // 1. Clear screen with a slight trailing fade for an extra fluid look
+            ctx.fillStyle = 'rgba(0, 0, 0, 1)';
+            ctx.fillRect(0, 0, size, size);
+
+            ctx.save();
+            // Move origin to the absolute center of the canvas
+            ctx.translate(size / 2, size / 2);
+
+            // Gentle, slow-motion breathing pulse
+            const pulse = 1.0 + 0.03 * Math.sin(masterTime * 0.5);
+
+            for (let i = 0; i < numRings; i++) {
+                // Sinking Math: Collapse layers inward based on time offset
+                let offset = (i / numRings - masterTime * 0.2) % 1.0;
+                if (offset < 0) offset += 1.0; // Keep bounds positive
+
+                const currentScale = baseScale * pulse * offset;
+
+                // Color System: Deepening Crimson Palette
+                const redVal = Math.floor((0.3 + 0.7 * offset) * 255);
+                ctx.strokeStyle = `rgb(${redVal}, 0, 0)`;
+                ctx.lineWidth = 1;
+
+                ctx.beginPath();
+                let firstPoint = true;
+
+                // Pure Parametric Heart Pathing (Step of 4 degrees for smoothness)
+                for (let angle = 0; angle <= 360; angle += 4) {
+                    const rad = (angle * Math.PI) / 180;
+
+                    // Standard heart parametric formulas
+                    let xHeart = 16 * Math.pow(Math.sin(rad), 3) * currentScale;
+                    let yHeart = -(13 * Math.cos(rad) - 5 * Math.cos(2 * rad) - 2 * Math.cos(3 * rad) - Math.cos(4 * rad)) * currentScale;
+
+                    // Subtle wave current mimicking an ocean tide
+                    const wave = 2 * Math.sin(angle * 0.1 + masterTime * 2);
+                    xHeart += wave;
+                    yHeart += wave;
+
+                    // Pure 2D Clockwise Rotation Matrix (Keeps heart shape completely stable)
+                    const screenX = xHeart * Math.cos(rotZ) - yHeart * Math.sin(rotZ);
+                    const screenY = xHeart * Math.sin(rotZ) + yHeart * Math.cos(rotZ);
+
+                    if (firstPoint) {
+                        ctx.moveTo(screenX, screenY);
+                        firstPoint = false;
+                    } else {
+                        ctx.lineTo(screenX, screenY);
+                    }
+                }
+                ctx.closePath();
+                ctx.stroke();
+            }
+
+            ctx.restore();
+
+            // Pacing & Increments
+            masterTime += 0.015;
+            rotZ -= 0.004; // Smooth clockwise rotation step
+
+            // Call the next frame recursively at 60 FPS
+            requestAnimationFrame(drawSinkingHeart);
+        }
+
+        // Initialize the waltz
+        drawSinkingHeart();
+
+        // Handle screen resizing smoothly if viewed on mobile/tablets
+        window.addEventListener('resize', () => {
+            const displaySize = Math.min(window.innerWidth, window.innerHeight, 950);
+            canvas.style.width = displaySize + 'px';
+            canvas.style.height = displaySize + 'px';
+        });
+        window.dispatchEvent(new Event('resize'));
+    </script>
+</body>
+</html>
